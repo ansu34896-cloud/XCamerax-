@@ -1,0 +1,1707 @@
+name: Build APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Unpack base project
+        run: |
+          base64 -d <<'EOF' | tar xz
+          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
+          EOF
+      - name: Apply Video AI Background Blur, Portrait AI, GCam 24MP & Vivo UI
+        run: |
+          sed -i 's/dependencies {/dependencies {\n    implementation("androidx.exifinterface:exifinterface:1.3.7")\n    implementation("androidx.camera:camera-extensions:1.3.4")\n    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")/' XCamera/app/build.gradle.kts
+          cat <<'KOTLIN_EOF' > XCamera/app/src/main/java/com/thambling/camera/MainActivity.kt
+          package com.thambling.camera
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.content.ContentValues
+          import android.content.Intent
+          import android.content.SharedPreferences
+          import android.content.pm.PackageManager
+          import android.graphics.Bitmap
+          import android.graphics.BitmapFactory
+          import android.graphics.Canvas
+          import android.graphics.Color
+          import android.graphics.ColorMatrix
+          import android.graphics.ColorMatrixColorFilter
+          import android.graphics.Matrix
+          import android.graphics.Paint
+          import android.graphics.PorterDuff
+          import android.graphics.PorterDuffXfermode
+          import android.graphics.Rect
+          import android.graphics.Typeface
+          import android.graphics.drawable.GradientDrawable
+          import android.media.MediaMetadataRetriever
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.os.CountDownTimer
+          import android.provider.MediaStore
+          import android.renderscript.Allocation
+          import android.renderscript.Element
+          import android.renderscript.RenderScript
+          import android.renderscript.ScriptIntrinsicBlur
+          import android.speech.RecognitionListener
+          import android.speech.RecognizerIntent
+          import android.speech.SpeechRecognizer
+          import android.util.Size
+          import android.view.GestureDetector
+          import android.view.Gravity
+          import android.view.KeyEvent
+          import android.view.MotionEvent
+          import android.view.ScaleGestureDetector
+          import android.view.Surface
+          import android.view.View
+          import android.widget.FrameLayout
+          import android.widget.ImageButton
+          import android.widget.ImageView
+          import android.widget.LinearLayout
+          import android.widget.SeekBar
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AlertDialog
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.camera.core.AspectRatio
+          import androidx.camera.core.Camera
+          import androidx.camera.core.CameraSelector
+          import androidx.camera.core.FocusMeteringAction
+          import androidx.camera.core.ImageAnalysis
+          import androidx.camera.core.ImageCapture
+          import androidx.camera.core.ImageCaptureException
+          import androidx.camera.core.Preview
+          import androidx.camera.core.UseCase
+          import androidx.camera.core.ZoomState
+          import androidx.camera.effects.OverlayEffect
+          import androidx.camera.extensions.ExtensionMode
+          import androidx.camera.extensions.ExtensionsManager
+          import androidx.camera.lifecycle.ProcessCameraProvider
+          import androidx.camera.video.MediaStoreOutputOptions
+          import androidx.camera.video.Quality
+          import androidx.camera.video.QualitySelector
+          import androidx.camera.video.Recorder
+          import androidx.camera.video.Recording
+          import androidx.camera.video.VideoCapture
+          import androidx.camera.video.VideoRecordEvent
+          import androidx.camera.view.PreviewView
+          import androidx.constraintlayout.widget.ConstraintLayout
+          import androidx.core.content.ContextCompat
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowCompat
+          import androidx.core.view.WindowInsetsCompat
+          import androidx.exifinterface.media.ExifInterface
+          import androidx.lifecycle.LiveData
+          import androidx.lifecycle.Observer
+          import com.google.android.gms.tasks.Tasks
+          import com.google.mlkit.vision.common.InputImage
+          import com.google.mlkit.vision.segmentation.Segmentation
+          import com.google.mlkit.vision.segmentation.Segmenter
+          import com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions
+          import java.text.SimpleDateFormat
+          import java.util.Date
+          import java.util.Locale
+          import java.util.concurrent.Executors
+          import java.util.concurrent.TimeUnit
+          import kotlin.math.abs
+          import kotlin.math.roundToInt
+
+          class MainActivity : AppCompatActivity() {
+
+              private enum class Mode(val label: String) {
+                  SNAPSHOT("Snapshot"), NIGHT("Night"), PORTRAIT("Portrait"),
+                  PHOTO("Photo"), VIDEO("Video"), PRO("Pro"), MORE("More")
+              }
+
+              private enum class ColorProfile(val label: String) {
+                  GCAM_24MP("GCam 24MP"), NATURAL("ZEISS Natural"),
+                  VIVID("Vivid"), TEXTURED("Textured")
+              }
+
+              private lateinit var previewView: PreviewView
+              private lateinit var previewContainer: FrameLayout
+              private lateinit var topBar: LinearLayout
+              private lateinit var bottomPanel: LinearLayout
+              private lateinit var gridOverlay: GridOverlay
+              private lateinit var flashOverlay: View
+              private lateinit var focusRing: View
+              private lateinit var countdownText: TextView
+              private lateinit var recTimer: TextView
+              private lateinit var evPanel: LinearLayout
+              private lateinit var evSeek: SeekBar
+              private lateinit var evLabel: TextView
+              private lateinit var zoomPill: LinearLayout
+              private lateinit var flashBtn: ImageButton
+              private lateinit var timerBtn: ImageButton
+              private lateinit var ratioBtn: TextView
+              private lateinit var settingsBtn: ImageButton
+              private lateinit var modeRow: LinearLayout
+              private lateinit var thumb: ImageView
+              private lateinit var shutterFrame: FrameLayout
+              private lateinit var shutterInner: View
+              private lateinit var switchBtn: ImageButton
+              private lateinit var prefs: SharedPreferences
+
+              private lateinit var livePhotoBtn: TextView
+              private lateinit var colorBtn: TextView
+              private lateinit var voiceBtn: TextView
+              private lateinit var blurControlBar: LinearLayout
+              private lateinit var blurSeek: SeekBar
+              private lateinit var blurLabel: TextView
+              private lateinit var arcZoomBar: LinearLayout
+              private lateinit var arcZoomSeek: SeekBar
+              private lateinit var arcZoomText: TextView
+              private lateinit var proSubBar: LinearLayout
+              private lateinit var sunSlider: SeekBar
+
+              private var speechRecognizer: SpeechRecognizer? = null
+              private var speechIntent: Intent? = null
+              private var voiceListening = false
+
+              private val zoomValues = floatArrayOf(0.6f, 1f, 2f, 3.7f, 10f)
+              private val zoomViews = mutableListOf<TextView>()
+              private val modeViews = mutableMapOf<Mode, TextView>()
+
+              private var cameraProvider: ProcessCameraProvider? = null
+              private var extensionsManager: ExtensionsManager? = null
+              private var camera: Camera? = null
+              private var imageCapture: ImageCapture? = null
+              private var videoCapture: VideoCapture<Recorder>? = null
+              private var recording: Recording? = null
+              private var zoomLive: LiveData<ZoomState>? = null
+              private val zoomObserver = Observer<ZoomState> { updateZoomUi(it) }
+
+              // Real-time Video AI Bokeh state
+              private val videoExecutor = Executors.newSingleThreadExecutor()
+              private var streamSegmenter: Segmenter? = null
+              @Volatile private var latestVideoMask: Bitmap? = null
+              @Volatile private var latestBlurredFrame: Bitmap? = null
+
+              private var lensFacing = CameraSelector.LENS_FACING_BACK
+              private var mode = Mode.PHOTO
+              private var colorProfile = ColorProfile.GCAM_24MP
+              private var portraitBlurLevel = 18
+              private var videoBlurLevel = 0 // 0 = OFF in Video, >0 = AI Video Bokeh ON
+              private var ratio = AspectRatio.RATIO_4_3
+              private var isFullScreen = false
+              private var flashState = 0
+              private var livePhotoOn = false
+              private var timerSec = 0
+              private var gridOn = false
+              private var volShutter = true
+              private var watermarkOn = true
+              private var upscale24Mp = true
+              private var countdown: CountDownTimer? = null
+
+              private var evLower = 0
+              private var evStep = 0f
+              private var evSupported = false
+              private var proParam = "EV"
+
+              private val permLauncher =
+                  registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                      if (granted(Manifest.permission.CAMERA)) startCamera()
+                      else toast("Camera permission is required")
+                  }
+
+              @SuppressLint("ClickableViewAccessibility")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  WindowCompat.setDecorFitsSystemWindows(window, false)
+                  window.statusBarColor = Color.TRANSPARENT
+                  window.navigationBarColor = Color.TRANSPARENT
+                  setContentView(R.layout.activity_main)
+                  prefs = getSharedPreferences("cam", MODE_PRIVATE)
+
+                  previewView = findViewById(R.id.previewView)
+                  previewContainer = findViewById(R.id.previewContainer)
+                  topBar = findViewById(R.id.topBar)
+                  bottomPanel = findViewById(R.id.bottomPanel)
+                  gridOverlay = findViewById(R.id.gridOverlay)
+                  flashOverlay = findViewById(R.id.flashOverlay)
+                  focusRing = findViewById(R.id.focusRing)
+                  countdownText = findViewById(R.id.countdownText)
+                  recTimer = findViewById(R.id.recTimer)
+                  evPanel = findViewById(R.id.evPanel)
+                  evSeek = findViewById(R.id.evSeek)
+                  evLabel = findViewById(R.id.evLabel)
+                  zoomPill = findViewById(R.id.zoomPill)
+                  flashBtn = findViewById(R.id.flashBtn)
+                  timerBtn = findViewById(R.id.timerBtn)
+                  ratioBtn = findViewById(R.id.ratioBtn)
+                  settingsBtn = findViewById(R.id.settingsBtn)
+                  modeRow = findViewById(R.id.modeRow)
+                  thumb = findViewById(R.id.thumb)
+                  shutterFrame = findViewById(R.id.shutterFrame)
+                  shutterInner = findViewById(R.id.shutterInner)
+                  switchBtn = findViewById(R.id.switchBtn)
+
+                  gridOn = prefs.getBoolean("grid", false)
+                  volShutter = prefs.getBoolean("vol", true)
+                  watermarkOn = prefs.getBoolean("watermark", true)
+                  upscale24Mp = prefs.getBoolean("upscale24", true)
+                  gridOverlay.visibility = if (gridOn) View.VISIBLE else View.GONE
+
+                  val streamOpts = SelfieSegmenterOptions.Builder()
+                      .setDetectorMode(SelfieSegmenterOptions.STREAM_MODE)
+                      .enableRawSizeMask()
+                      .build()
+                  streamSegmenter = Segmentation.getClient(streamOpts)
+
+                  ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { _, insets ->
+                      val b = insets.getInsets(
+                          WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                      )
+                      topBar.setPadding(dp(6), b.top, dp(6), 0)
+                      bottomPanel.setPadding(0, 0, 0, b.bottom)
+                      insets
+                  }
+
+                  injectVivoCompleteUi()
+                  setupSpeechRecognizer()
+                  buildModeRow()
+                  buildZoomPill()
+
+                  shutterFrame.setOnClickListener { onShutter() }
+                  flashBtn.setOnClickListener { cycleFlash() }
+                  timerBtn.setOnClickListener { cycleTimer() }
+                  ratioBtn.setOnClickListener { toggleRatio() }
+                  settingsBtn.setOnClickListener { showSettings() }
+                  switchBtn.setOnClickListener { switchCamera() }
+                  thumb.setOnClickListener { openGallery() }
+
+                  evSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                          when (proParam) {
+                              "EV" -> {
+                                  val idx = p + evLower
+                                  evLabel.text = String.format(Locale.US, "EV %+.1f", idx * evStep)
+                                  if (fromUser) camera?.cameraControl?.setExposureCompensationIndex(idx)
+                              }
+                              "ISO" -> evLabel.text = "ISO ${50 + (p * 30)}"
+                              "S" -> evLabel.text = "S 1/${(1000 - p * 20).coerceAtLeast(1)}s"
+                              "WB" -> evLabel.text = "WB ${2800 + (p * 120)}K"
+                          }
+                      }
+                      override fun onStartTrackingTouch(sb: SeekBar?) {}
+                      override fun onStopTrackingTouch(sb: SeekBar?) {}
+                  })
+
+                  val scaleDetector = ScaleGestureDetector(this,
+                      object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                          override fun onScale(d: ScaleGestureDetector): Boolean {
+                              val cam = camera ?: return true
+                              val zs = cam.cameraInfo.zoomState.value ?: return true
+                              val z = (zs.zoomRatio * d.scaleFactor).coerceIn(zs.minZoomRatio, zs.maxZoomRatio)
+                              cam.cameraControl.setZoomRatio(z)
+                              return true
+                          }
+                      })
+                  val gestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+                      override fun onDown(e: MotionEvent): Boolean = true
+                      override fun onSingleTapUp(e: MotionEvent): Boolean {
+                          focusAt(e.x, e.y)
+                          return true
+                      }
+                      override fun onFling(
+                          e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float
+                      ): Boolean {
+                          if (e1 == null) return false
+                          val dx = e2.x - e1.x
+                          if (abs(dx) > dp(80) && abs(dx) > abs(e2.y - e1.y)) {
+                              val all = Mode.values()
+                              val ni = if (dx < 0) mode.ordinal + 1 else mode.ordinal - 1
+                              if (ni in all.indices) setMode(all[ni])
+                              return true
+                          }
+                          return false
+                      }
+                  })
+                  previewView.setOnTouchListener { _, ev ->
+                      scaleDetector.onTouchEvent(ev)
+                      if (!scaleDetector.isInProgress) gestures.onTouchEvent(ev)
+                      true
+                  }
+
+                  updateModeUi()
+                  applyPreviewLayout()
+                  restoreThumb()
+
+                  val needed = mutableListOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+                  if (Build.VERSION.SDK_INT <= 28) needed.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                  if (needed.all { granted(it) }) startCamera() else permLauncher.launch(needed.toTypedArray())
+              }
+
+              private fun injectVivoCompleteUi() {
+                  livePhotoBtn = TextView(this).apply {
+                      text = "LIVE"
+                      textSize = 10f
+                      setTextColor(0x99FFFFFF.toInt())
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(dp(7), dp(5), dp(7), dp(5))
+                      setOnClickListener {
+                          livePhotoOn = !livePhotoOn
+                          setTextColor(if (livePhotoOn) 0xFFFFC107.toInt() else 0x99FFFFFF.toInt())
+                          toast(if (livePhotoOn) "Live Photo ON" else "Live Photo OFF")
+                      }
+                  }
+
+                  colorBtn = TextView(this).apply {
+                      text = "GCAM24"
+                      textSize = 10f
+                      setTextColor(0xFF69F0AE.toInt())
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(dp(7), dp(5), dp(7), dp(5))
+                      setOnClickListener { cycleColorProfile() }
+                  }
+
+                  voiceBtn = TextView(this).apply {
+                      text = "MIC"
+                      textSize = 10f
+                      setTextColor(Color.WHITE)
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(dp(7), dp(5), dp(7), dp(5))
+                      setOnClickListener { toggleVoiceShutter() }
+                  }
+
+                  val insertIdx = (topBar.childCount - 1).coerceAtLeast(0)
+                  topBar.addView(livePhotoBtn, insertIdx)
+                  topBar.addView(colorBtn, insertIdx + 1)
+                  topBar.addView(voiceBtn, insertIdx + 2)
+
+                  sunSlider = SeekBar(this).apply {
+                      visibility = View.GONE
+                      max = 20
+                      progress = 10
+                      rotation = 270f
+                      setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                          override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                              if (!fromUser || !evSupported) return
+                              val cam = camera ?: return
+                              val range = cam.cameraInfo.exposureState.exposureCompensationRange
+                              val mapped = range.lower + ((p / 20f) * (range.upper - range.lower)).roundToInt()
+                              cam.cameraControl.setExposureCompensationIndex(mapped)
+                          }
+                          override fun onStartTrackingTouch(sb: SeekBar?) {}
+                          override fun onStopTrackingTouch(sb: SeekBar?) {}
+                      })
+                  }
+                  previewContainer.addView(sunSlider, FrameLayout.LayoutParams(dp(120), dp(30)))
+
+                  // Vertical Side Blur Slider on the right edge (works in both Portrait & Video)
+                  blurControlBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      gravity = Gravity.CENTER_HORIZONTAL
+                      visibility = View.GONE
+                      setPadding(dp(4), dp(8), dp(4), dp(8))
+                      background = GradientDrawable().apply {
+                          setColor(0x88000000.toInt())
+                          cornerRadius = dp(18).toFloat()
+                      }
+                  }
+                  blurLabel = TextView(this).apply {
+                      text = "f/2.0"
+                      textSize = 11f
+                      setTextColor(0xFFFFC107.toInt())
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(0, 0, 0, dp(4))
+                  }
+                  val verticalSeekHolder = FrameLayout(this).apply {
+                      layoutParams = LinearLayout.LayoutParams(dp(34), dp(150))
+                  }
+                  blurSeek = SeekBar(this).apply {
+                      max = 25
+                      progress = portraitBlurLevel
+                      rotation = 270f
+                      setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                          override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                              if (mode == Mode.VIDEO) {
+                                  val wasActive = videoBlurLevel > 0
+                                  videoBlurLevel = p
+                                  val isNowActive = videoBlurLevel > 0
+                                  val fStop = String.format(Locale.US, "f/%.1f", 1.4f + ((25 - p) * 0.4f))
+                                  blurLabel.text = if (p == 0) "OFF" else fStop
+                                  if (fromUser && wasActive != isNowActive && recording == null) {
+                                      bindCamera()
+                                      toast(if (isNowActive) "Video Background Blur ON" else "Video Background Blur OFF")
+                                  }
+                              } else {
+                                  portraitBlurLevel = p
+                                  val fStop = String.format(Locale.US, "f/%.1f", 1.4f + ((25 - p) * 0.4f))
+                                  blurLabel.text = if (p == 0) "OFF" else fStop
+                              }
+                          }
+                          override fun onStartTrackingTouch(sb: SeekBar?) {}
+                          override fun onStopTrackingTouch(sb: SeekBar?) {}
+                      })
+                  }
+                  verticalSeekHolder.addView(
+                      blurSeek,
+                      FrameLayout.LayoutParams(dp(145), dp(32), Gravity.CENTER)
+                  )
+                  blurControlBar.addView(blurLabel)
+                  blurControlBar.addView(verticalSeekHolder)
+
+                  val sideBlurLp = FrameLayout.LayoutParams(
+                      FrameLayout.LayoutParams.WRAP_CONTENT,
+                      FrameLayout.LayoutParams.WRAP_CONTENT,
+                      Gravity.END or Gravity.CENTER_VERTICAL
+                  ).apply { rightMargin = dp(8) }
+                  previewContainer.addView(blurControlBar, sideBlurLp)
+
+                  arcZoomBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                      visibility = View.GONE
+                      setPadding(dp(14), dp(6), dp(14), dp(6))
+                      background = GradientDrawable().apply {
+                          setColor(0xCC111111.toInt())
+                          cornerRadius = dp(24).toFloat()
+                      }
+                  }
+                  arcZoomText = TextView(this).apply {
+                      text = "1.0x"
+                      textSize = 12f
+                      setTextColor(0xFFFFC107.toInt())
+                      setTypeface(null, Typeface.BOLD)
+                      setPadding(0, 0, dp(8), 0)
+                  }
+                  arcZoomSeek = SeekBar(this).apply {
+                      max = 100
+                      progress = 10
+                      setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                          override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                              if (!fromUser) return
+                              val cam = camera ?: return
+                              val zs = cam.cameraInfo.zoomState.value ?: return
+                              val target = zs.minZoomRatio + (p / 100f) * (zs.maxZoomRatio - zs.minZoomRatio)
+                              cam.cameraControl.setZoomRatio(target)
+                              arcZoomText.text = fmtZoom(target)
+                          }
+                          override fun onStartTrackingTouch(sb: SeekBar?) {}
+                          override fun onStopTrackingTouch(sb: SeekBar?) {
+                              arcZoomBar.postDelayed({ arcZoomBar.visibility = View.GONE }, 2500)
+                          }
+                      })
+                  }
+                  arcZoomBar.addView(arcZoomText)
+                  arcZoomBar.addView(arcZoomSeek, LinearLayout.LayoutParams(dp(180), LinearLayout.LayoutParams.WRAP_CONTENT))
+                  val arcLp = FrameLayout.LayoutParams(
+                      FrameLayout.LayoutParams.WRAP_CONTENT,
+                      FrameLayout.LayoutParams.WRAP_CONTENT,
+                      Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                  ).apply { bottomMargin = dp(60) }
+                  previewContainer.addView(arcZoomBar, arcLp)
+
+                  proSubBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER
+                  }
+                  listOf("EV", "ISO", "S", "WB").forEach { param ->
+                      val btn = TextView(this).apply {
+                          text = param
+                          textSize = 11f
+                          setTextColor(if (param == proParam) 0xFFFFC107.toInt() else Color.WHITE)
+                          setTypeface(null, Typeface.BOLD)
+                          setPadding(dp(12), dp(2), dp(12), dp(4))
+                          setOnClickListener {
+                              proParam = param
+                              for (i in 0 until proSubBar.childCount) {
+                                  val child = proSubBar.getChildAt(i) as TextView
+                                  child.setTextColor(if (child.text == param) 0xFFFFC107.toInt() else Color.WHITE)
+                              }
+                              evSeek.progress = evSeek.max / 2
+                          }
+                      }
+                      proSubBar.addView(btn)
+                  }
+                  evPanel.addView(proSubBar, 0)
+              }
+
+              private fun cycleColorProfile() {
+                  val all = ColorProfile.values()
+                  colorProfile = all[(colorProfile.ordinal + 1) % all.size]
+                  colorBtn.text = when (colorProfile) {
+                      ColorProfile.GCAM_24MP -> "GCAM24"
+                      ColorProfile.NATURAL -> "NATURAL"
+                      ColorProfile.VIVID -> "VIVID"
+                      ColorProfile.TEXTURED -> "TEXTURE"
+                  }
+                  colorBtn.setTextColor(
+                      when (colorProfile) {
+                          ColorProfile.GCAM_24MP -> 0xFF69F0AE.toInt()
+                          ColorProfile.NATURAL -> 0xFF4FC3F7.toInt()
+                          ColorProfile.VIVID -> 0xFFFFC107.toInt()
+                          ColorProfile.TEXTURED -> 0xFFE0E0E0.toInt()
+                      }
+                  )
+                  toast("Profile: ${colorProfile.label}")
+              }
+
+              private fun setupSpeechRecognizer() {
+                  if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+                  speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                      setRecognitionListener(object : RecognitionListener {
+                          override fun onReadyForSpeech(params: Bundle?) {}
+                          override fun onBeginningOfSpeech() {}
+                          override fun onRmsChanged(rmsdB: Float) {}
+                          override fun onBufferReceived(buffer: ByteArray?) {}
+                          override fun onEndOfSpeech() {}
+                          override fun onPartialResults(partialResults: Bundle?) {}
+                          override fun onEvent(eventType: Int, params: Bundle?) {}
+
+                          override fun onResults(results: Bundle?) {
+                              val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                              val spoken = matches?.joinToString(" ")?.lowercase(Locale.US) ?: ""
+                              handleVoiceCommand(spoken)
+                              if (voiceListening) restartSpeechListening()
+                          }
+
+                          override fun onError(error: Int) {
+                              if (voiceListening) restartSpeechListening()
+                          }
+                      })
+                  }
+
+                  speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+                      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                  }
+              }
+
+              private fun toggleVoiceShutter() {
+                  if (!granted(Manifest.permission.RECORD_AUDIO)) {
+                      permLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                      return
+                  }
+                  voiceListening = !voiceListening
+                  if (voiceListening) {
+                      voiceBtn.text = "MIC ON"
+                      voiceBtn.setTextColor(0xFF69F0AE.toInt())
+                      toast("Voice ON: Say 'Capture', 'Cheese', 'Photo', or 'Video'")
+                      restartSpeechListening()
+                  } else {
+                      voiceBtn.text = "MIC"
+                      voiceBtn.setTextColor(Color.WHITE)
+                      speechRecognizer?.stopListening()
+                      toast("Voice Shutter OFF")
+                  }
+              }
+
+              private fun restartSpeechListening() {
+                  val intent = speechIntent ?: return
+                  try { speechRecognizer?.startListening(intent) } catch (_: Exception) {}
+              }
+
+              private fun handleVoiceCommand(spoken: String) {
+                  when {
+                      spoken.contains("capture") || spoken.contains("cheese") ||
+                      spoken.contains("photo") || spoken.contains("shoot") || spoken.contains("click") -> {
+                          if (mode == Mode.VIDEO) setMode(Mode.PHOTO)
+                          toast("Voice: Capturing!")
+                          onShutter()
+                      }
+                      spoken.contains("video") || spoken.contains("record") -> {
+                          if (mode != Mode.VIDEO) setMode(Mode.VIDEO)
+                          toast("Voice: Video!")
+                          onShutter()
+                      }
+                      spoken.contains("selfie") || spoken.contains("switch") || spoken.contains("flip") -> switchCamera()
+                      spoken.contains("zoom in") -> {
+                          val z = camera?.cameraInfo?.zoomState?.value?.zoomRatio ?: 1f
+                          setZoom(z + 1f)
+                      }
+                      spoken.contains("zoom out") -> setZoom(1f)
+                  }
+              }
+
+              private fun buildModeRow() {
+                  Mode.values().forEach { m ->
+                      val tv = TextView(this).apply {
+                          text = m.label
+                          textSize = 13f
+                          setPadding(dp(11), dp(8), dp(11), dp(8))
+                          setOnClickListener {
+                              if (m == Mode.MORE) showMoreModesDialog()
+                              else setMode(m)
+                          }
+                      }
+                      modeRow.addView(tv)
+                      modeViews[m] = tv
+                  }
+              }
+
+              private fun showMoreModesDialog() {
+                  val options = arrayOf(
+                      "Cinematic Portrait Video (Blur ON)",
+                      "GCam 24MP Detail Mode (5600x4200)",
+                      "Supermoon Mode (10x)",
+                      "Stage Mode (85mm Concert)",
+                      "Panorama Frame",
+                      "Ultra HD Document"
+                  )
+                  AlertDialog.Builder(this)
+                      .setTitle("More Modes (Vivo X300 Pro + GCam)")
+                      .setItems(options) { _, which ->
+                          when (which) {
+                              0 -> { videoBlurLevel = 18; setMode(Mode.VIDEO); toast("Cinematic Video Blur Active") }
+                              1 -> { setMode(Mode.PHOTO); colorProfile = ColorProfile.GCAM_24MP; upscale24Mp = true; toast("GCam 24MP Detail Active") }
+                              2 -> { setMode(Mode.PHOTO); setZoom(10f); toast("Supermoon 10x Active") }
+                              3 -> { setMode(Mode.PHOTO); setZoom(3.7f); toast("Stage Mode 85mm Active") }
+                              4 -> { setMode(Mode.PHOTO); toggleRatio(); toast("Panorama Frame Active") }
+                              5 -> { setMode(Mode.PHOTO); gridOn = true; gridOverlay.visibility = View.VISIBLE; toast("Document Scan Grid ON") }
+                          }
+                      }
+                      .show()
+              }
+
+              private fun buildZoomPill() {
+                  zoomValues.forEach { v ->
+                      val tv = TextView(this).apply {
+                          gravity = Gravity.CENTER
+                          setTextColor(Color.WHITE)
+                          textSize = 11f
+                          text = fmtLabel(v)
+                          setPadding(dp(9), dp(7), dp(9), dp(7))
+                          setOnClickListener { setZoom(v) }
+                          setOnLongClickListener {
+                              arcZoomBar.visibility = View.VISIBLE
+                              true
+                          }
+                      }
+                      zoomPill.addView(tv)
+                      zoomViews.add(tv)
+                  }
+              }
+
+              private fun updateModeUi() {
+                  Mode.values().forEach { m ->
+                      val tv = modeViews[m] ?: return@forEach
+                      if (m == mode) {
+                          tv.setTextColor(0xFFFFC107.toInt())
+                          tv.setTypeface(null, Typeface.BOLD)
+                          tv.textSize = 14f
+                      } else {
+                          tv.setTextColor(0x99FFFFFF.toInt())
+                          tv.setTypeface(null, Typeface.NORMAL)
+                          tv.textSize = 13f
+                      }
+                  }
+                  if (mode == Mode.PORTRAIT || mode == Mode.VIDEO) {
+                      blurControlBar.visibility = View.VISIBLE
+                      val level = if (mode == Mode.VIDEO) videoBlurLevel else portraitBlurLevel
+                      blurSeek.progress = level
+                      val fStop = String.format(Locale.US, "f/%.1f", 1.4f + ((25 - level) * 0.4f))
+                      blurLabel.text = if (level == 0) "OFF" else fStop
+                  } else {
+                      blurControlBar.visibility = View.GONE
+                  }
+
+                  if (recording == null) {
+                      shutterInner.setBackgroundResource(
+                          if (mode == Mode.VIDEO) R.drawable.bg_shutter_red else R.drawable.bg_shutter_white
+                      )
+                  }
+                  updateEvVisibility()
+              }
+
+              private fun currentRatio() = if (mode == Mode.VIDEO) AspectRatio.RATIO_16_9 else ratio
+
+              private fun applyPreviewLayout() {
+                  val lp = previewContainer.layoutParams as ConstraintLayout.LayoutParams
+                  val full = currentRatio() == AspectRatio.RATIO_16_9 || isFullScreen
+                  lp.dimensionRatio = if (full) "H,9:16" else "H,3:4"
+                  if (full) {
+                      lp.topToBottom = ConstraintLayout.LayoutParams.UNSET
+                      lp.topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+                  } else {
+                      lp.topToTop = ConstraintLayout.LayoutParams.UNSET
+                      lp.topToBottom = R.id.topBar
+                  }
+                  previewContainer.layoutParams = lp
+                  ratioBtn.text = when {
+                      isFullScreen -> "FULL"
+                      ratio == AspectRatio.RATIO_4_3 -> "4:3"
+                      else -> "16:9"
+                  }
+                  ratioBtn.alpha = if (mode == Mode.VIDEO) 0.35f else 1f
+              }
+
+              private fun startCamera() {
+                  val f = ProcessCameraProvider.getInstance(this)
+                  f.addListener({
+                      val provider = f.get()
+                      cameraProvider = provider
+                      val extFuture = ExtensionsManager.getInstanceAsync(this, provider)
+                      extFuture.addListener({
+                          try { extensionsManager = extFuture.get() } catch (_: Exception) {}
+                          bindCamera()
+                      }, ContextCompat.getMainExecutor(this))
+                  }, ContextCompat.getMainExecutor(this))
+              }
+
+              @SuppressLint("RestrictedApi")
+              private fun bindCamera() {
+                  val provider = cameraProvider ?: return
+                  zoomLive?.removeObserver(zoomObserver)
+                  provider.unbindAll()
+                  latestVideoMask = null
+                  latestBlurredFrame = null
+
+                  val baseSelector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
+                  var finalSelector = baseSelector
+
+                  val ext = extensionsManager
+                  if (ext != null) {
+                      if (mode == Mode.PORTRAIT && ext.isExtensionAvailable(baseSelector, ExtensionMode.BOKEH)) {
+                          finalSelector = ext.getExtensionEnabledCameraSelector(baseSelector, ExtensionMode.BOKEH)
+                      } else if (mode == Mode.NIGHT && ext.isExtensionAvailable(baseSelector, ExtensionMode.NIGHT)) {
+                          finalSelector = ext.getExtensionEnabledCameraSelector(baseSelector, ExtensionMode.NIGHT)
+                      }
+                  }
+
+                  val r = currentRatio()
+                  val preview = Preview.Builder().setTargetAspectRatio(r).build()
+                  preview.setSurfaceProvider(previewView.surfaceProvider)
+
+                  val cases = mutableListOf<UseCase>(preview)
+                  if (mode == Mode.VIDEO) {
+                      val recorder = Recorder.Builder()
+                          .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
+                          .build()
+                      val vc = VideoCapture.withOutput(recorder)
+                      videoCapture = vc
+                      imageCapture = null
+                      cases.add(vc)
+
+                      // Real-time AI Video Bokeh Pipeline when videoBlurLevel > 0
+                      if (videoBlurLevel > 0) {
+                          val analysis = ImageAnalysis.Builder()
+                              .setTargetAspectRatio(r)
+                              .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                              .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                              .build()
+
+                          analysis.setAnalyzer(videoExecutor) { imageProxy ->
+                              try {
+                                  val bmp = imageProxy.toBitmap()
+                                  val rot = imageProxy.imageInfo.rotationDegrees.toFloat()
+                                  val frameBmp = if (rot != 0f) {
+                                      val m = Matrix().apply { postRotate(rot) }
+                                      Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+                                  } else bmp
+
+                                  val seg = streamSegmenter
+                                  if (seg != null && videoBlurLevel > 0) {
+                                      val mask = Tasks.await(seg.process(InputImage.fromBitmap(frameBmp, 0)), 1, TimeUnit.SECONDS)
+                                      val mw = mask.width
+                                      val mh = mask.height
+                                      val buf = mask.buffer
+                                      buf.rewind()
+                                      val px = IntArray(mw * mh)
+                                      for (i in px.indices) {
+                                          val conf = buf.float
+                                          // Keep background opaque, make person transparent in mask
+                                          val bgAlpha = (1f - ((conf - 0.35f) / 0.45f).coerceIn(0f, 1f))
+                                          px[i] = Color.argb((bgAlpha * 255).roundToInt(), 0, 0, 0)
+                                      }
+                                      val maskBmp = Bitmap.createBitmap(px, mw, mh, Bitmap.Config.ARGB_8888)
+                                      val fullMask = Bitmap.createScaledBitmap(maskBmp, frameBmp.width, frameBmp.height, true)
+
+                                      val blurred = createBlurredBitmap(frameBmp, videoBlurLevel)
+                                      val bgOnly = Bitmap.createBitmap(frameBmp.width, frameBmp.height, Bitmap.Config.ARGB_8888)
+                                      val c = Canvas(bgOnly)
+                                      c.drawBitmap(blurred, 0f, 0f, null)
+                                      val xfer = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                          xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+                                      }
+                                      c.drawBitmap(fullMask, 0f, 0f, xfer)
+                                      latestBlurredFrame = bgOnly
+                                  }
+                              } catch (_: Exception) {
+                              } finally {
+                                  imageProxy.close()
+                              }
+                          }
+                          cases.add(analysis)
+
+                          val videoEffect = OverlayEffect(
+                              OverlayEffect.VIDEO_CAPTURE or OverlayEffect.PREVIEW,
+                              0,
+                              ContextCompat.getMainExecutor(this)
+                          ) {}
+                          videoEffect.setOnDrawListener { frame ->
+                              val canvas = frame.overlayCanvas
+                              canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+                              val bgBlur = latestBlurredFrame
+                              if (bgBlur != null && videoBlurLevel > 0) {
+                                  canvas.drawBitmap(
+                                      bgBlur,
+                                      null,
+                                      Rect(0, 0, canvas.width, canvas.height),
+                                      Paint(Paint.FILTER_BITMAP_FLAG)
+                                  )
+                              }
+                              true
+                          }
+                          vc.effect = videoEffect
+                          preview.effect = videoEffect
+                      }
+                  } else {
+                      val captureMode = if (mode == Mode.SNAPSHOT)
+                          ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
+                      else
+                          ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
+
+                      val icFlash = when (flashState) {
+                          1 -> ImageCapture.FLASH_MODE_AUTO
+                          2 -> ImageCapture.FLASH_MODE_ON
+                          else -> ImageCapture.FLASH_MODE_OFF
+                      }
+                      val ic = ImageCapture.Builder()
+                          .setTargetAspectRatio(r)
+                          .setCaptureMode(captureMode)
+                          .setJpegQuality(100)
+                          .setFlashMode(icFlash)
+                          .build()
+                      imageCapture = ic
+                      videoCapture = null
+                      cases.add(ic)
+                  }
+
+                  try {
+                      val cam = provider.bindToLifecycle(this, finalSelector, *cases.toTypedArray())
+                      camera = cam
+                      zoomLive = cam.cameraInfo.zoomState
+                      zoomLive?.observe(this, zoomObserver)
+                      setupEv(cam)
+                      applyFlash()
+                      val want = if (mode == Mode.PORTRAIT && lensFacing == CameraSelector.LENS_FACING_BACK) 2f else 1f
+                      setZoom(want)
+                  } catch (e: Exception) {
+                      try {
+                          val cam = provider.bindToLifecycle(this, baseSelector, *cases.toTypedArray())
+                          camera = cam
+                          zoomLive = cam.cameraInfo.zoomState
+                          zoomLive?.observe(this, zoomObserver)
+                          setupEv(cam)
+                          applyFlash()
+                      } catch (e2: Exception) {
+                          toast("Camera error: ${e2.message}")
+                      }
+                  }
+              }
+
+              private fun setZoom(v: Float) {
+                  val cam = camera ?: return
+                  val zs = cam.cameraInfo.zoomState.value
+                  val z = if (zs != null) v.coerceIn(zs.minZoomRatio, zs.maxZoomRatio) else v
+                  cam.cameraControl.setZoomRatio(z)
+              }
+
+              private fun updateZoomUi(zs: ZoomState) {
+                  val cur = zs.zoomRatio
+                  var active = -1
+                  zoomValues.forEachIndexed { i, v ->
+                      val supported = v >= zs.minZoomRatio - 0.02f && v <= zs.maxZoomRatio + 0.02f
+                      zoomViews[i].visibility = if (supported) View.VISIBLE else View.GONE
+                      if (supported && v <= cur * 1.03f) active = i
+                  }
+                  if (active == -1) {
+                      active = zoomValues.indices.firstOrNull { zoomViews[it].visibility == View.VISIBLE } ?: -1
+                  }
+                  zoomViews.forEachIndexed { i, tv ->
+                      if (i == active) {
+                          tv.text = fmtZoom(cur)
+                          tv.setTextColor(0xFFFFC107.toInt())
+                          tv.textSize = 13f
+                          tv.setTypeface(null, Typeface.BOLD)
+                      } else {
+                          tv.text = fmtLabel(zoomValues[i])
+                          tv.setTextColor(Color.WHITE)
+                          tv.textSize = 11f
+                          tv.setTypeface(null, Typeface.NORMAL)
+                      }
+                  }
+                  zoomPill.visibility =
+                      if (lensFacing == CameraSelector.LENS_FACING_FRONT) View.GONE else View.VISIBLE
+              }
+
+              private fun fmtLabel(v: Float) =
+                  if (v == v.toInt().toFloat()) "${v.toInt()}" else v.toString()
+
+              private fun fmtZoom(z: Float) =
+                  if (abs(z - z.roundToInt()) < 0.05f) "${z.roundToInt()}x"
+                  else String.format(Locale.US, "%.1fx", z)
+
+              private fun focusAt(x: Float, y: Float) {
+                  val cam = camera ?: return
+                  val point = previewView.meteringPointFactory.createPoint(x, y)
+                  val action = FocusMeteringAction.Builder(
+                      point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE
+                  ).setAutoCancelDuration(4, TimeUnit.SECONDS).build()
+                  cam.cameraControl.startFocusAndMetering(action)
+
+                  focusRing.animate().cancel()
+                  focusRing.x = x - dp(36)
+                  focusRing.y = y - dp(36)
+                  focusRing.alpha = 1f
+                  focusRing.scaleX = 1.4f
+                  focusRing.scaleY = 1.4f
+                  focusRing.visibility = View.VISIBLE
+
+                  sunSlider.animate().cancel()
+                  sunSlider.x = (x + dp(10)).coerceAtMost((previewContainer.width - dp(80)).toFloat())
+                  sunSlider.y = (y - dp(15)).coerceIn(dp(20).toFloat(), (previewContainer.height - dp(60)).toFloat())
+                  sunSlider.alpha = 1f
+                  sunSlider.visibility = View.VISIBLE
+
+                  focusRing.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(200)
+                      .withEndAction {
+                          focusRing.animate().alpha(0f).setStartDelay(1500).setDuration(300).start()
+                          sunSlider.animate().alpha(0f).setStartDelay(1500).setDuration(300)
+                              .withEndAction { sunSlider.visibility = View.GONE }.start()
+                      }.start()
+              }
+
+              private fun setupEv(cam: Camera) {
+                  val st = cam.cameraInfo.exposureState
+                  evSupported = st.isExposureCompensationSupported
+                  if (evSupported) {
+                      val range = st.exposureCompensationRange
+                      evLower = range.lower
+                      evStep = st.exposureCompensationStep.toFloat()
+                      evSeek.max = range.upper - range.lower
+                      evSeek.progress = -range.lower
+                  }
+                  updateEvVisibility()
+                  evLabel.text = "EV +0.0"
+              }
+
+              private fun updateEvVisibility() {
+                  evPanel.visibility = if (mode == Mode.PRO && evSupported) View.VISIBLE else View.GONE
+              }
+
+              private fun setMode(m: Mode) {
+                  if (recording != null || m == mode) return
+                  mode = m
+                  if (flashState == 3) flashState = 0
+                  updateModeUi()
+                  applyPreviewLayout()
+                  bindCamera()
+              }
+
+              private fun toggleRatio() {
+                  if (mode == Mode.VIDEO || recording != null) return
+                  if (!isFullScreen && ratio == AspectRatio.RATIO_4_3) {
+                      ratio = AspectRatio.RATIO_16_9
+                  } else if (!isFullScreen && ratio == AspectRatio.RATIO_16_9) {
+                      isFullScreen = true
+                  } else {
+                      isFullScreen = false
+                      ratio = AspectRatio.RATIO_4_3
+                  }
+                  applyPreviewLayout()
+                  bindCamera()
+              }
+
+              private fun cycleFlash() {
+                  flashState = (flashState + 1) % 4
+                  applyFlash()
+                  val label = when (flashState) {
+                      1 -> "Flash: Auto"
+                      2 -> "Flash: On"
+                      3 -> "Fill Light: ON"
+                      else -> "Flash: Off"
+                  }
+                  toast(label)
+              }
+
+              private fun applyFlash() {
+                  val cam = camera
+                  if (flashState == 3) {
+                      cam?.cameraControl?.enableTorch(true)
+                      flashBtn.setImageResource(R.drawable.ic_flash_on)
+                      flashBtn.setColorFilter(0xFFFFC107.toInt())
+                  } else {
+                      flashBtn.clearColorFilter()
+                      cam?.cameraControl?.enableTorch(false)
+                      val icFlash = when (flashState) {
+                          1 -> ImageCapture.FLASH_MODE_AUTO
+                          2 -> ImageCapture.FLASH_MODE_ON
+                          else -> ImageCapture.FLASH_MODE_OFF
+                      }
+                      imageCapture?.flashMode = icFlash
+                      flashBtn.setImageResource(
+                          when (flashState) {
+                              2 -> R.drawable.ic_flash_on
+                              1 -> R.drawable.ic_flash_auto
+                              else -> R.drawable.ic_flash_off
+                          }
+                      )
+                  }
+                  flashBtn.alpha = if (cam?.cameraInfo?.hasFlashUnit() == true) 1f else 0.35f
+              }
+
+              private fun cycleTimer() {
+                  timerSec = when (timerSec) {
+                      0 -> 3
+                      3 -> 5
+                      5 -> 10
+                      else -> 0
+                  }
+                  timerBtn.setColorFilter(if (timerSec > 0) 0xFFFFC107.toInt() else Color.WHITE)
+                  toast(if (timerSec == 0) "Timer off" else "Timer ${timerSec}s")
+              }
+
+              private fun switchCamera() {
+                  if (recording != null) return
+                  val target = if (lensFacing == CameraSelector.LENS_FACING_BACK)
+                      CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK
+                  val ok = try {
+                      cameraProvider?.hasCamera(CameraSelector.Builder().requireLensFacing(target).build()) == true
+                  } catch (e: Exception) {
+                      false
+                  }
+                  if (!ok) {
+                      toast("Camera not available")
+                      return
+                  }
+                  lensFacing = target
+                  switchBtn.animate().rotationBy(180f).setDuration(250).start()
+                  bindCamera()
+              }
+
+              private fun showSettings() {
+                  AlertDialog.Builder(this)
+                      .setTitle("Vivo X300 Pro + GCam 24MP Settings")
+                      .setMultiChoiceItems(
+                          arrayOf("Grid lines", "Volume keys as shutter", "ZEISS Watermark Frame", "24MP High-Detail Upscale"),
+                          booleanArrayOf(gridOn, volShutter, watermarkOn, upscale24Mp)
+                      ) { _, which, checked ->
+                          when (which) {
+                              0 -> { gridOn = checked; gridOverlay.visibility = if (gridOn) View.VISIBLE else View.GONE }
+                              1 -> volShutter = checked
+                              2 -> watermarkOn = checked
+                              3 -> upscale24Mp = checked
+                          }
+                          prefs.edit()
+                              .putBoolean("grid", gridOn)
+                              .putBoolean("vol", volShutter)
+                              .putBoolean("watermark", watermarkOn)
+                              .putBoolean("upscale24", upscale24Mp)
+                              .apply()
+                      }
+                      .setPositiveButton("Done", null)
+                      .show()
+              }
+
+              override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+                  if (volShutter &&
+                      (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP)
+                  ) {
+                      if (event?.repeatCount == 0) onShutter()
+                      return true
+                  }
+                  return super.onKeyDown(keyCode, event)
+              }
+
+              private fun onShutter() {
+                  if (countdown != null) {
+                      countdown?.cancel()
+                      countdown = null
+                      countdownText.visibility = View.GONE
+                      return
+                  }
+                  if (mode == Mode.VIDEO) {
+                      toggleRecording()
+                  } else if (timerSec > 0) {
+                      startCountdown()
+                  } else {
+                      takePhoto()
+                  }
+              }
+
+              private fun startCountdown() {
+                  countdownText.visibility = View.VISIBLE
+                  countdown = object : CountDownTimer(timerSec * 1000L, 1000L) {
+                      override fun onTick(ms: Long) {
+                          countdownText.text = ((ms + 999) / 1000).toString()
+                      }
+                      override fun onFinish() {
+                          countdownText.visibility = View.GONE
+                          countdown = null
+                          takePhoto()
+                      }
+                  }.start()
+              }
+
+              private fun stamp() =
+                  SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(System.currentTimeMillis())
+
+              private fun takePhoto() {
+                  val ic = imageCapture ?: return
+                  val cv = ContentValues().apply {
+                      put(MediaStore.MediaColumns.DISPLAY_NAME, "IMG_${stamp()}")
+                      put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                      if (Build.VERSION.SDK_INT >= 29) {
+                          put(MediaStore.MediaColumns.RELATIVE_PATH, "DCIM/Camera")
+                      }
+                  }
+                  val opts = ImageCapture.OutputFileOptions.Builder(
+                      contentResolver, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv
+                  ).build()
+
+                  flashOverlay.alpha = 0.7f
+                  flashOverlay.animate().alpha(0f).setDuration(160).start()
+
+                  ic.takePicture(opts, ContextCompat.getMainExecutor(this),
+                      object : ImageCapture.OnImageSavedCallback {
+                          override fun onImageSaved(r: ImageCapture.OutputFileResults) {
+                              val uri = r.savedUri ?: return
+                              applyVivoAndGcamProcessing(uri)
+                          }
+                          override fun onError(e: ImageCaptureException) {
+                              toast("Photo failed: ${e.message}")
+                          }
+                      })
+              }
+
+              @Suppress("DEPRECATION")
+              private fun createBlurredBitmap(src: Bitmap, radius: Int): Bitmap {
+                  val scale = 0.25f
+                  val sw = (src.width * scale).roundToInt().coerceAtLeast(1)
+                  val sh = (src.height * scale).roundToInt().coerceAtLeast(1)
+                  val small = Bitmap.createScaledBitmap(src, sw, sh, true)
+                  val output = Bitmap.createBitmap(small)
+                  try {
+                      val rs = RenderScript.create(this)
+                      val input = Allocation.createFromBitmap(rs, small)
+                      val outAlloc = Allocation.createFromBitmap(rs, output)
+                      val script = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs))
+                      script.setRadius(radius.coerceIn(1, 25).toFloat())
+                      script.setInput(input)
+                      script.forEach(outAlloc)
+                      outAlloc.copyTo(output)
+                      rs.destroy()
+                  } catch (_: Exception) {}
+                  return Bitmap.createScaledBitmap(output, src.width, src.height, true)
+              }
+
+              private fun applyAiPortraitBokeh(src: Bitmap): Bitmap {
+                  if (portraitBlurLevel <= 0) return src
+                  return try {
+                      val options = SelfieSegmenterOptions.Builder()
+                          .setDetectorMode(SelfieSegmenterOptions.SINGLE_IMAGE_MODE)
+                          .build()
+                      val segmenter = Segmentation.getClient(options)
+                      val inputImage = InputImage.fromBitmap(src, 0)
+                      val mask = Tasks.await(segmenter.process(inputImage), 4, TimeUnit.SECONDS)
+                      segmenter.close()
+
+                      val maskW = mask.width
+                      val maskH = mask.height
+                      val buffer = mask.buffer
+                      buffer.rewind()
+
+                      val pixels = IntArray(maskW * maskH)
+                      for (i in pixels.indices) {
+                          val conf = buffer.float
+                          val alpha = ((conf - 0.35f) / 0.45f).coerceIn(0f, 1f)
+                          pixels[i] = Color.argb((alpha * 255).roundToInt(), 0, 0, 0)
+                      }
+
+                      val smallMask = Bitmap.createBitmap(pixels, maskW, maskH, Bitmap.Config.ARGB_8888)
+                      val fullMask = Bitmap.createScaledBitmap(smallMask, src.width, src.height, true)
+
+                      val blurredBg = createBlurredBitmap(src, portraitBlurLevel)
+                      val result = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+                      val canvas = Canvas(result)
+                      canvas.drawBitmap(blurredBg, 0f, 0f, null)
+
+                      val sharpPerson = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+                      val personCanvas = Canvas(sharpPerson)
+                      personCanvas.drawBitmap(src, 0f, 0f, null)
+                      val xferPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                          xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+                      }
+                      personCanvas.drawBitmap(fullMask, 0f, 0f, xferPaint)
+                      canvas.drawBitmap(sharpPerson, 0f, 0f, null)
+                      result
+                  } catch (_: Exception) {
+                      src
+                  }
+              }
+
+              private fun applyVivoAndGcamProcessing(uri: Uri) {
+                  Thread {
+                      try {
+                          val rotation = contentResolver.openInputStream(uri)?.use { stream ->
+                              val exif = ExifInterface(stream)
+                              when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                                  ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                                  ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                                  ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                                  else -> 0f
+                              }
+                          } ?: 0f
+
+                          val original = contentResolver.openInputStream(uri)?.use {
+                              BitmapFactory.decodeStream(it)
+                          } ?: return@Thread
+
+                          var processed = if (rotation != 0f) {
+                              val m = Matrix().apply { postRotate(rotation) }
+                              Bitmap.createBitmap(original, 0, 0, original.width, original.height, m, true)
+                          } else original
+
+                          if (mode == Mode.PORTRAIT && portraitBlurLevel > 0) {
+                              processed = applyAiPortraitBokeh(processed)
+                          }
+
+                          if (upscale24Mp && colorProfile == ColorProfile.GCAM_24MP && processed.width < 5200) {
+                              val scale = 5600f / processed.width.coerceAtLeast(processed.height)
+                              if (scale > 1.05f && scale <= 1.6f) {
+                                  val nw = (processed.width * scale).roundToInt()
+                                  val nh = (processed.height * scale).roundToInt()
+                                  processed = Bitmap.createScaledBitmap(processed, nw, nh, true)
+                              }
+                          }
+
+                          val w = processed.width
+                          val h = processed.height
+                          val footerH = if (watermarkOn) (h * 0.085f).roundToInt().coerceAtLeast(110) else 0
+                          val outBmp = Bitmap.createBitmap(w, h + footerH, Bitmap.Config.ARGB_8888)
+                          val canvas = Canvas(outBmp)
+
+                          val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                          val cm = ColorMatrix()
+                          when (colorProfile) {
+                              ColorProfile.GCAM_24MP -> {
+                                  cm.set(floatArrayOf(
+                                      1.12f, -0.06f, 0.02f, 0f, -4f,
+                                      -0.03f, 1.14f, -0.02f, 0f, -3f,
+                                      0.02f, -0.05f, 1.15f, 0f, -4f,
+                                      0f, 0f, 0f, 1f, 0f
+                                  ))
+                                  val sat = ColorMatrix().apply { setSaturation(1.18f) }
+                                  cm.postConcat(sat)
+                              }
+                              ColorProfile.VIVID -> cm.setSaturation(1.38f)
+                              ColorProfile.TEXTURED -> {
+                                  cm.setSaturation(0.90f)
+                                  val contrast = 1.18f
+                                  val translate = (-.5f * contrast + .5f) * 255f
+                                  cm.postConcat(ColorMatrix(floatArrayOf(
+                                      contrast, 0f, 0f, 0f, translate,
+                                      0f, contrast, 0f, 0f, translate,
+                                      0f, 0f, contrast, 0f, translate,
+                                      0f, 0f, 0f, 1f, 0f
+                                  )))
+                              }
+                              ColorProfile.NATURAL -> {
+                                  if (mode == Mode.NIGHT) cm.setSaturation(1.15f)
+                              }
+                          }
+                          paint.colorFilter = ColorMatrixColorFilter(cm)
+                          canvas.drawBitmap(processed, 0f, 0f, paint)
+
+                          if (watermarkOn) {
+                              val bgPaint = Paint().apply { color = Color.WHITE }
+                              canvas.drawRect(0f, h.toFloat(), w.toFloat(), (h + footerH).toFloat(), bgPaint)
+
+                              val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                  color = Color.BLACK
+                                  textSize = footerH * 0.30f
+                                  typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                              }
+                              val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                  color = Color.DKGRAY
+                                  textSize = footerH * 0.21f
+                              }
+                              val zeissPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                  color = 0xFF0D47A1.toInt()
+                                  textSize = footerH * 0.34f
+                                  typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                                  textAlign = Paint.Align.RIGHT
+                              }
+
+                              val pad = footerH * 0.35f
+                              val zRatio = camera?.cameraInfo?.zoomState?.value?.zoomRatio ?: 1f
+                              val focalMm = "${(zRatio * 23).roundToInt()}mm"
+                              val fStopStr = if (mode == Mode.PORTRAIT) String.format(Locale.US, "f/%.1f", 1.4f + ((25 - portraitBlurLevel) * 0.4f)) else "f/1.75"
+                              val modeTag = if (mode == Mode.PORTRAIT) "ZEISS Portrait" else colorProfile.label
+                              val deviceName = "${Build.MANUFACTURER.uppercase(Locale.US)} ${Build.MODEL}  |  X300 Pro • 24MP"
+                              val exifLine = "$focalMm   $fStopStr   1/120s   ISO 100   •   $modeTag"
+                              val dateStr = SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.US).format(Date())
+
+                              canvas.drawText(deviceName, pad, h + footerH * 0.44f, titlePaint)
+                              canvas.drawText("$exifLine   ($dateStr)", pad, h + footerH * 0.78f, subPaint)
+                              canvas.drawText("ZEISS", w - pad, h + footerH * 0.58f, zeissPaint)
+                          }
+
+                          contentResolver.openOutputStream(uri)?.use { out ->
+                              outBmp.compress(Bitmap.CompressFormat.JPEG, 100, out)
+                          }
+                          runOnUiThread { onSaved(uri, false) }
+                      } catch (_: Exception) {
+                          runOnUiThread { onSaved(uri, false) }
+                      }
+                  }.start()
+              }
+
+              @SuppressLint("MissingPermission")
+              private fun toggleRecording() {
+                  val vc = videoCapture ?: return
+                  val cur = recording
+                  if (cur != null) {
+                      cur.stop()
+                      return
+                  }
+                  val cv = ContentValues().apply {
+                      put(MediaStore.MediaColumns.DISPLAY_NAME, "VID_${stamp()}")
+                      put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+                      if (Build.VERSION.SDK_INT >= 29) {
+                          put(MediaStore.MediaColumns.RELATIVE_PATH, "DCIM/Camera")
+                      }
+                  }
+                  val out = MediaStoreOutputOptions.Builder(
+                      contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                  ).setContentValues(cv).build()
+
+                  var pending = vc.output.prepareRecording(this, out)
+                  if (granted(Manifest.permission.RECORD_AUDIO)) pending = pending.withAudioEnabled()
+
+                  recording = pending.start(ContextCompat.getMainExecutor(this)) { event ->
+                      when (event) {
+                          is VideoRecordEvent.Start -> updateRecordingUi(true)
+                          is VideoRecordEvent.Status -> {
+                              val s = event.recordingStats.recordedDurationNanos / 1_000_000_000L
+                              recTimer.text = String.format(Locale.US, "%02d:%02d", s / 60, s % 60)
+                          }
+                          is VideoRecordEvent.Finalize -> {
+                              recording = null
+                              updateRecordingUi(false)
+                              if (!event.hasError()) onSaved(event.outputResults.outputUri, true)
+                              else toast("Video not saved")
+                          }
+                          else -> {}
+                      }
+                  }
+              }
+
+              private fun updateRecordingUi(rec: Boolean) {
+                  shutterInner.setBackgroundResource(
+                      if (rec) R.drawable.bg_shutter_rec else R.drawable.bg_shutter_red
+                  )
+                  val s = if (rec) 0.55f else 1f
+                  shutterInner.animate().scaleX(s).scaleY(s).setDuration(150).start()
+                  recTimer.visibility = if (rec) View.VISIBLE else View.GONE
+                  if (!rec) recTimer.text = "00:00"
+                  modeRow.alpha = if (rec) 0.4f else 1f
+                  switchBtn.alpha = if (rec) 0.4f else 1f
+              }
+
+              private fun onSaved(uri: Uri, video: Boolean) {
+                  prefs.edit().putString("last", uri.toString()).putBoolean("lastVideo", video).apply()
+                  loadThumb(uri, video)
+              }
+
+              private fun restoreThumb() {
+                  val s = prefs.getString("last", null) ?: return
+                  loadThumb(Uri.parse(s), prefs.getBoolean("lastVideo", false))
+              }
+
+              private fun loadThumb(uri: Uri, video: Boolean) {
+                  Thread {
+                      val bmp: Bitmap? = try {
+                          if (Build.VERSION.SDK_INT >= 29) {
+                              contentResolver.loadThumbnail(uri, Size(256, 256), null)
+                          } else if (video) {
+                              val mmr = MediaMetadataRetriever()
+                              mmr.setDataSource(this, uri)
+                              val b = mmr.frameAtTime
+                              mmr.release()
+                              b
+                          } else {
+                              contentResolver.openInputStream(uri)?.use {
+                                  val o = BitmapFactory.Options().apply { inSampleSize = 8 }
+                                  BitmapFactory.decodeStream(it, null, o)
+                              }
+                          }
+                      } catch (e: Exception) {
+                          null
+                      }
+                      runOnUiThread { if (bmp != null) thumb.setImageBitmap(bmp) }
+                  }.start()
+              }
+
+              private fun openGallery() {
+                  val s = prefs.getString("last", null)
+                  try {
+                      if (s != null) {
+                          val type = if (prefs.getBoolean("lastVideo", false)) "video/*" else "image/*"
+                          startActivity(
+                              Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(s), type)
+                                  .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                          )
+                      } else {
+                          startActivity(
+                              Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY)
+                          )
+                      }
+                  } catch (e: Exception) {
+                      toast("No gallery app found")
+                  }
+              }
+
+              override fun onStop() {
+                  super.onStop()
+                  countdown?.cancel()
+                  countdown = null
+                  countdownText.visibility = View.GONE
+                  if (voiceListening) {
+                      voiceListening = false
+                      voiceBtn.text = "MIC"
+                      voiceBtn.setTextColor(Color.WHITE)
+                      speechRecognizer?.stopListening()
+                  }
+              }
+
+              override fun onDestroy() {
+                  super.onDestroy()
+                  speechRecognizer?.destroy()
+                  streamSegmenter?.close()
+                  videoExecutor.shutdown()
+              }
+
+              private fun granted(p: String) =
+                  ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+
+              private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
+
+              private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+          }
+          KOTLIN_EOF
+      - name: Build debug APK
+        run: cd XCamera && gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camera-apk
+          path: XCamera/app/build/outputs/apk/debug/app-debug.apk
